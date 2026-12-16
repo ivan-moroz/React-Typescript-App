@@ -41,7 +41,6 @@ Default connection string in `.env.example` uses:
 - username: `postgres`
 - password: `postgres`
 - database: `react_typescript_app`
-- table: `users`
 
 ## Available Scripts
 
