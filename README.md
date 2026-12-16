@@ -1,8 +1,8 @@
-# React (TypeScript) SSR + PostgreSQL + Prisma
+# React (TypeScript) Next.js SSR + Node + PostgreSQL + Prisma
 
 This project uses **Next.js App Router + React + TypeScript + PostgreSQL + Prisma**. Application pages are routed and rendered by the Next.js server; Vite is used only by the test and Storybook tooling.
 
-Already implemented infinite scrolling, modals, drag-and-drop reordering of users, email-and-password login, and user management. An asset feature added, allowing users to upload documents, videos, photos etc. Asset Management — where users can see only their own assets and Public assets, added metadata for assets like Asset Name, Description, Authorization(Internal, Public). Assets content files can be up to 1 GB in size, including videos, images, and other file types.
+Already email-and-password login, and user management. An asset feature added, allowing users to upload documents, videos, photos etc. Asset Management — where users can see only their own assets and Public assets, added metadata for assets like Asset Name, Description, Authorization(Internal, Public). Assets content files can be up to 1 GB in size, including videos, images, and other file types.
 
 Private user-to-user messaging is available from the header chat bubble. See [Messaging setup, API, files, and testing](docs/MESSAGING.md) for the required migration and operation details.
 
@@ -54,28 +54,6 @@ Starts the Next.js application and custom Node.js server at [http://localhost:30
 Login issues a signed HttpOnly session cookie so the server can load the current user's own and public assets. Sessions expire after 24 hours; log in again after upgrading from the browser-storage-only login. Logout clears the cookie.
 
 Development uses Turbopack with an isolated `.next-turbo-dev` cache. Production builds use `.next`.
-
-User API routes:
-- `GET /api/users?offset=0&limit=10` (returns a page of users; defaults to 10)
-- `POST /api/users`
-- `GET /api/users/:id`
-- `PUT /api/users/:id`
-- `DELETE /api/users/:id`
-- `POST /api/auth/login`
-
-Asset API routes (assets are stored in PostgreSQL and scoped to the logged-in user's ID):
-- `GET /api/assets?userId=:userId`
-- `POST /api/assets`
-- `GET /api/assets/:id?userId=:userId` (streams the stored file and supports byte ranges)
-- `PUT /api/assets/:id/file?userId=:userId` (uploads a file in bounded chunks)
-- `DELETE /api/assets/:id`
-
-Asset files can be up to 1 GB and are uploaded and downloaded as streams.
-
-ToDo API routes (tasks are stored in PostgreSQL and scoped to the logged-in user):
-- `GET /api/todo`
-- `POST /api/todo` with `{ "text": "..." }`
-- `DELETE /api/todo?id=:id`
 
 Run `npm run prisma:generate` and apply the included migrations before starting the application.
 
