@@ -36,6 +36,7 @@ export type Game = {
   team: 0 | 1;
   active: number;
   last: [number, number];
+  positionSkips: [number, number];
   phase: "ready" | "flight" | "burst" | "settle" | "over";
   shot: Shot | null;
   burst: Burst | null;
@@ -278,7 +279,7 @@ export function createGame(mode: Mode, seed = Date.now(), mapIndex = 0): Game {
     id, team: id < 3 ? 0 : 1, x, y: groundBelow(terrain, x, 0), hp: 100, vy: 0,
   }));
   const ammo = () => POWERS.map(power => power.ammo);
-  return { mapIndex: index, terrain, terrainVersion: 0, wrigglits, ammo: [ammo(), ammo()], team: 0, active: 0, last: [0, 2],
+  return { mapIndex: index, terrain, terrainVersion: 0, wrigglits, ammo: [ammo(), ammo()], team: 0, active: 0, last: [0, 2], positionSkips: [3, 3],
     phase: "ready", shot: null, burst: null, winner: null, mode, moveTimeRemaining: 0 };
 }
 
@@ -434,6 +435,21 @@ export function applyImpact(game: Game, shot: Shot) {
   }
   game.burst = { x: shot.x, y: shot.y, radius, color: effect.color, age: 0 };
   game.phase = "burst";
+}
+
+export function canSkipPosition(game: Game) {
+  return game.phase === "ready" && game.positionSkips[game.team] > 0 &&
+    game.wrigglits.some(w => w.team === game.team && w.hp > 0 && w.id !== game.active);
+}
+
+export function skipPosition(game: Game) {
+  if (!canSkipPosition(game)) return false;
+  const candidates = game.wrigglits.filter(w => w.team === game.team && w.hp > 0 && w.id !== game.active);
+  const next = candidates.find(w => w.id > game.active) ?? candidates[0];
+  game.positionSkips[game.team]--;
+  game.active = next.id;
+  game.last[game.team] = next.id;
+  return true;
 }
 
 export function finishTurn(game: Game) {

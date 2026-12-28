@@ -1,10 +1,26 @@
 import { describe, expect, it } from "vitest";
 import {
-  advanceShot, aimRotation, applyImpact, canMoveActive, CELL, chooseComputerAim, chooseComputerWalk, COLS, createGame, damageAt, fireShot, finishTurn, groundBelow, hasAmmo, hasPassiveMotion, HEIGHT,
-  GRENADE_FUSE_TIME, isGrounded, makeShot, MAPS, moveActive, nextStrength, POWERS, rotateAim, ROWS, solid, stepComputerWalk, STEP, updateGame, WIDTH,
+  advanceShot, aimRotation, applyImpact, canMoveActive, canSkipPosition, CELL, chooseComputerAim, chooseComputerWalk, COLS, createGame, damageAt, fireShot, finishTurn, groundBelow, hasAmmo, hasPassiveMotion, HEIGHT,
+  GRENADE_FUSE_TIME, isGrounded, makeShot, MAPS, moveActive, nextStrength, POWERS, rotateAim, ROWS, skipPosition, solid, stepComputerWalk, STEP, updateGame, WIDTH,
 } from "../model/game";
 
 describe("Wrigglits Arena", () => {
+  it("limits position skips separately for both teams", () => {
+    const game = createGame("computer", 41);
+    expect(skipPosition(game)).toBe(true);
+    expect(game.active).toBe(1);
+    expect(skipPosition(game)).toBe(true);
+    expect(game.active).toBe(2);
+    expect(skipPosition(game)).toBe(true);
+    expect(game.positionSkips).toEqual([0, 3]);
+    expect(canSkipPosition(game)).toBe(false);
+    expect(skipPosition(game)).toBe(false);
+    finishTurn(game);
+    expect(game.active).toBe(3);
+    expect(skipPosition(game)).toBe(true);
+    expect([game.active, game.positionSkips[1]]).toEqual([4, 2]);
+  });
+
   it("makes a resting character fall when the character beneath moves away", () => {
     const game = createGame("local", 41);
     game.terrain.fill(0);

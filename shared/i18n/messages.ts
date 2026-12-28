@@ -1,4 +1,5 @@
 export const ukrainian: Record<string, string> = {
+  "Skip position": "Пропустити позицію",
   "Home": "Головна",
   "Library": "Бібліотека",
   "People": "Люди",

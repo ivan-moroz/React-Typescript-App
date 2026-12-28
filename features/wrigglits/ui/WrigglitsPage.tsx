@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
-  aimRotation, canMoveActive, chooseComputerAim, chooseComputerWalk, createGame, fireShot, hasAmmo, hasPassiveMotion, isGrounded, MAPS, moveActive, nextStrength, POWERS, rotateAim, stepComputerWalk, STEP, updateGame, WIDTH, HEIGHT,
+  aimRotation, canMoveActive, canSkipPosition, chooseComputerAim, chooseComputerWalk, createGame, fireShot, hasAmmo, hasPassiveMotion, isGrounded, MAPS, moveActive, nextStrength, POWERS, rotateAim, skipPosition, stepComputerWalk, STEP, updateGame, WIDTH, HEIGHT,
 } from "../model/game";
 import type { Aim, Game, Mode } from "../model/game";
 import { drawGame, makeBackground, makeTerrainImage, NAMES, TEAM_COLORS } from "../model/render";
@@ -17,6 +17,8 @@ function describe(game: Game) {
     mapIndex: game.mapIndex, team: game.team, active: game.active, phase: game.phase, winner: game.winner,
     grounded: isGrounded(game, game.wrigglits[game.active]),
     canMove: canMoveActive(game),
+    canSkip: canSkipPosition(game),
+    skips: game.positionSkips[game.team],
     ammo: [...game.ammo[game.team]],
     wrigglits: game.wrigglits.map(({ id, team, hp }) => ({ id, team, hp })),
   };
@@ -112,6 +114,21 @@ export default function WrigglitsPage() {
     canvasRef.current?.focus({ preventScroll: true });
   }
 
+  function skipCurrentPosition() {
+    const game = gameRef.current;
+    if ((game.mode === "computer" && game.team === 1) || !skipPosition(game)) return;
+    movement.current = { ...EMPTY_MOVEMENT };
+    virtualDirection.current = 0;
+    heldKeys.current.clear();
+    keyboardAim.current = false;
+    lastMouse.current = null;
+    setDirectionToggle(0);
+    changeAim(turnAim(game));
+    setView(describe(game));
+    dirty.current = true;
+    canvasRef.current?.focus({ preventScroll: true });
+  }
+
   useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
@@ -160,6 +177,10 @@ export default function WrigglitsPage() {
           computerStartX = game.wrigglits[game.active].x;
           computerWalk = chooseComputerWalk(game);
           computerWalking = computerWalk.direction !== 0;
+          if (!computerWalking && skipPosition(game)) {
+            setView(describe(game));
+            dirty.current = true;
+          }
         }
         const character = game.wrigglits[game.active];
         computerStepTime += elapsed;
@@ -497,6 +518,12 @@ export default function WrigglitsPage() {
                 <b className="wrigglits-ammo" aria-hidden="true">{view.ammo[index] === null ? "∞" : view.ammo[index]}</b>
               </button>
             ))}
+            <button type="button" className="wrigglits-skip" disabled={!view.canSkip || computerTurn}
+              aria-label={`${t("Skip position")} · ${view.skips}`}
+              title={t("Skip position")} onClick={skipCurrentPosition}>
+              <span className="material-icons" aria-hidden="true">skip_next</span>
+              <b className="wrigglits-ammo" aria-hidden="true">{view.skips}</b>
+            </button>
           </div>
         </section>
         <section className="wrigglits-panel wrigglits-aim">
