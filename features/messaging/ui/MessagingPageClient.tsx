@@ -1,4 +1,5 @@
 "use client";
+import { T } from "../../../shared/i18n/I18nProvider";
 
 import { useCallback, useState } from "react";
 import MessagingPanel from "./MessagingPanel";
@@ -16,7 +17,7 @@ export default function MessagingPageClient({
   return (
     <main className="messaging messaging-fullpage">
       <div className="messaging-page-heading">
-        <h1>Private messages</h1>
+        <h1><T id={"Private messages"} /></h1>
       </div>
       {initialMessaging.user && !expired ? (
         <MessagingPanel
@@ -30,7 +31,7 @@ export default function MessagingPageClient({
       ) : (
         <div className="messaging-empty">
           {initialMessaging.error && <p role="alert">{initialMessaging.error}</p>}
-          <a href="/login?from=/messaging">Log in to view your messages</a>
+          <a href="/login?from=/messaging"><T id={"Log in to view your messages"} /></a>
         </div>
       )}
     </main>

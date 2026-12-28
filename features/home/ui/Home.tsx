@@ -1,3 +1,4 @@
+import { T } from "../../../shared/i18n/I18nProvider";
 const features = [
 	{
 		title: "Asset library",
@@ -58,17 +59,16 @@ export default function HomePage({ showPeople = false }: { showPeople?: boolean 
 		<main className="home-catalog">
 			<section className="home-hero">
 				<div className="hero-copy">
-					<p className="hero-eyebrow">YOUR DIGITAL STUDIO</p>
-					<h1>Good ideas deserve a place to go.</h1>
+					<p className="hero-eyebrow"><T id={"YOUR DIGITAL STUDIO"} /></p>
+					<h1><T id={"Good ideas deserve a place to go."} /></h1>
 					<p>
-						Your files, people, conversations, and everyday tools
-						are all here. Pick up where you left off.
+						<T id={"Your files, people, conversations, and everyday tools are all here. Pick up where you left off."} />
 					</p>
 					<a className="hero-button" href="/assets">
 						<span className="material-icons" aria-hidden="true">
 							play_arrow
 						</span>
-						Explore your library
+						<T id={"Explore your library"} />
 					</a>
 				</div>
 				<div className="hero-art" aria-hidden="true">
@@ -84,10 +84,10 @@ export default function HomePage({ showPeople = false }: { showPeople?: boolean 
 			<section className="feature-section" aria-labelledby="features-title">
 				<div className="feature-heading">
 					<div>
-						<p className="section-eyebrow">MADE FOR YOUR MOMENT</p>
-						<h2 id="features-title">Explore your studio</h2>
+						<p className="section-eyebrow"><T id={"MADE FOR YOUR MOMENT"} /></p>
+						<h2 id="features-title"><T id={"Explore your studio"} /></h2>
 					</div>
-					<span>Choose what you want to work on</span>
+					<span><T id={"Choose what you want to work on"} /></span>
 				</div>
 				<div className="feature-rail">
 					{visibleFeatures.map((feature) => (
@@ -103,9 +103,9 @@ export default function HomePage({ showPeople = false }: { showPeople?: boolean 
 								</span>
 							</div>
 							<div className="feature-card-copy">
-								<p>{feature.category}</p>
-								<h3>{feature.title}</h3>
-								<span>{feature.description}</span>
+								<p><T id={feature.category} /></p>
+								<h3><T id={feature.title} /></h3>
+								<span><T id={feature.description} /></span>
 							</div>
 							<span className="material-icons feature-arrow" aria-hidden="true">
 								arrow_forward

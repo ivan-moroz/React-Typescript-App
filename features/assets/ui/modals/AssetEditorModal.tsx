@@ -1,3 +1,5 @@
+import { useI18n } from "../../../../shared/i18n/I18nProvider";
+import { T } from "../../../../shared/i18n/I18nProvider";
 import { ERROR_MESSAGES } from "../../../../constants/errors";
 import { ChangeEvent, DragEvent, FormEvent, useRef, useState } from "react";
 import Modal from "../../../../shared/ui/modal/Modal";
@@ -24,6 +26,7 @@ export default function AssetEditorModal({
 	setMessage,
 	onClose,
 }: Props) {
+  const { t } = useI18n();
 	const [isDragging, setIsDragging] = useState(false);
 	const [isSaving, setIsSaving] = useState(false);
 	const [form, setForm] = useState<AssetForm>(() =>
@@ -111,11 +114,11 @@ export default function AssetEditorModal({
 			footer={
 				<>
 					<button type="button" onClick={onClose}>
-						Cancel
+						<T id={"Cancel"} />
 					</button>
 					<button type="submit" form="asset-form" disabled={isSaving}>
 						{isSaving
-							? "Saving..."
+							? t("Saving...")
 							: editingAsset
 								? "Save changes"
 								: "Upload asset"}
@@ -129,7 +132,7 @@ export default function AssetEditorModal({
 				onSubmit={(event) => void handleSubmit(event)}
 			>
 				<label>
-					Asset Name
+					<T id={"Asset Name"} />
 					<input
 						value={form.name}
 						onChange={(event) =>
@@ -142,7 +145,7 @@ export default function AssetEditorModal({
 					/>
 				</label>
 				<label>
-					Description
+					<T id={"Description"} />
 					<textarea
 						value={form.description}
 						onChange={(event) =>
@@ -154,7 +157,7 @@ export default function AssetEditorModal({
 					/>
 				</label>
 				<label>
-					Authorization
+					<T id={"Authorization"} />
 					<select
 						value={form.authorization}
 						onChange={(event) =>
@@ -165,8 +168,8 @@ export default function AssetEditorModal({
 							}))
 						}
 					>
-						<option value="INTERNAL">Internal</option>
-						<option value="PUBLIC">Public</option>
+						<option value="INTERNAL"><T id={"Internal"} /></option>
+						<option value="PUBLIC"><T id={"Public"} /></option>
 					</select>
 				</label>
 				<input
@@ -193,14 +196,14 @@ export default function AssetEditorModal({
 								: "Choose a file"}
 					</strong>
 					<span>
-						Drag a file here or
+						<T id={"Drag a file here or"} />
 						<button
 							type="button"
 							onClick={() => fileInputRef.current?.click()}
 						>
-							browse
+							<T id={"browse"} />
 						</button>
-						up to 1 GB
+						<T id={"up to 1 GB"} />
 					</span>
 				</div>
 			</form>

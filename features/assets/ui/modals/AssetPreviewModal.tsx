@@ -1,3 +1,5 @@
+import { useI18n } from "../../../../shared/i18n/I18nProvider";
+import { T } from "../../../../shared/i18n/I18nProvider";
 import Modal from "../../../../shared/ui/modal/Modal";
 import type { ModalControls } from "../../../../shared/ui/modal/ModalProvider";
 import type { Asset, AuthenticatedUser } from "../../model/assetHelpers";
@@ -12,6 +14,7 @@ export default function AssetPreviewModal({
 	openEdit,
 	onClose,
 }: Props) {
+  const { t } = useI18n();
 	const previewUrl = (id: string) => `/api/assets/${id}`;
 	const downloadUrl = (id: string) => `${previewUrl(id)}?download=1`;
 	return (
@@ -26,18 +29,18 @@ export default function AssetPreviewModal({
 							href={downloadUrl(previewAsset.id)}
 							download={previewAsset.name}
 						>
-							Download
+							<T id={"Download"} />
 						</a>
 						{previewAsset.userId === user.id && (
 							<button
 								type="button"
 								onClick={() => openEdit(previewAsset)}
 							>
-								Edit
+								<T id={"Edit"} />
 							</button>
 						)}
 						<button type="button" onClick={onClose}>
-							Close
+							<T id={"Close"} />
 						</button>
 					</>
 				)
@@ -57,21 +60,21 @@ export default function AssetPreviewModal({
 							controls
 							src={previewUrl(previewAsset.id)}
 						>
-							Your browser cannot play this video.
+							<T id={"Your browser cannot play this video."} />
 						</video>
 					) : (
-						<p>Preview is unavailable for this file type.</p>
+						<p><T id={"Preview is unavailable for this file type."} /></p>
 					)}
 					<dl className="asset-preview-details">
-						<dt>Asset Name</dt>
+						<dt><T id={"Asset Name"} /></dt>
 						<dd>{previewAsset.name}</dd>
-						<dt>Description</dt>
+						<dt><T id={"Description"} /></dt>
 						<dd>{previewAsset.description || "—"}</dd>
-						<dt>Authorization</dt>
+						<dt><T id={"Authorization"} /></dt>
 						<dd>
 							{previewAsset.authorization === "PUBLIC"
-								? "Public"
-								: "Internal"}
+								? t("Public")
+								: t("Internal")}
 						</dd>
 					</dl>
 				</div>

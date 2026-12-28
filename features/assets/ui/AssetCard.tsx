@@ -1,3 +1,5 @@
+import { useI18n } from "../../../shared/i18n/I18nProvider";
+import { T } from "../../../shared/i18n/I18nProvider";
 import type { Asset } from "../model/assetHelpers";
 
 function formatSize(size: number): string {
@@ -30,6 +32,7 @@ export default function AssetCard({
 	onEdit: () => void;
 	onDelete: () => void;
 }) {
+  const { t } = useI18n();
 	return (
 		<article className="asset-card">
 			<div className="asset-preview">
@@ -53,10 +56,10 @@ export default function AssetCard({
 				<p
 					className={`asset-authorization is-${asset.authorization.toLowerCase()}`}
 				>
-					{asset.authorization === "PUBLIC" ? "Public" : "Internal"}
+					{asset.authorization === "PUBLIC" ? t("Public") : t("Internal")}
 				</p>
 				<time dateTime={asset.createdAt}>
-					Added {new Date(asset.createdAt).toLocaleDateString("en-GB", { timeZone: "UTC" })}
+					<T id={"Added"} /> {new Date(asset.createdAt).toLocaleDateString("en-GB", { timeZone: "UTC" })}
 				</time>
 				<div className="asset-actions">
 					<button
@@ -64,10 +67,10 @@ export default function AssetCard({
 						className="asset-open-button"
 						onClick={onOpen}
 					>
-						Open
+						<T id={"Open"} />
 					</button>
 					<a href={downloadUrl} download={asset.name}>
-						Download
+						<T id={"Download"} />
 					</a>
 					{isOwner && (
 						<>
@@ -76,10 +79,10 @@ export default function AssetCard({
 								className="asset-open-button"
 								onClick={onEdit}
 							>
-								Edit
+								<T id={"Edit"} />
 							</button>
 							<button type="button" onClick={onDelete}>
-								Delete
+								<T id={"Delete"} />
 							</button>
 						</>
 					)}

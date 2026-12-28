@@ -1,3 +1,4 @@
+import { T } from "../../../shared/i18n/I18nProvider";
 import type { ConversationSummary } from "../model/types";
 import ConversationList from "./ConversationList";
 
@@ -28,20 +29,20 @@ export default function ConversationInbox({
     <>
       {loading && (
         <p role="status" className="messaging-empty">
-          Loading conversations…
+          <T id={"Loading conversations…"} />
         </p>
       )}
       {error && (
         <div className="messaging-error">
-          <p role="alert">{error}</p>
+          <p role="alert"><T id={error} /></p>
           <button type="button" onClick={onRetry}>
-            Retry
+            <T id={"Retry"} />
           </button>
         </div>
       )}
       {!loading && !error && conversations.length === 0 && (
         <p className="messaging-empty">
-          No conversations yet. Search for a user to say hello.
+          <T id={"No conversations yet. Search for a user to say hello."} />
         </p>
       )}
       <ConversationList

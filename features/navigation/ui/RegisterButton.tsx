@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useModal } from "../../../shared/ui/modal/useModal";
 import UserFormModal from "../../users/ui/modals/UserFormModal";
+import { T } from "../../../shared/i18n/I18nProvider";
 
 export default function RegisterButton() {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function RegisterButton() {
         })
       }
     >
-      Register
+      <T id="Register" />
     </button>
   );
 }

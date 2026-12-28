@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import Modal from "./Modal";
 import type { ModalControls } from "./ModalProvider";
+import { useI18n } from "../../i18n/I18nProvider";
 
 type Props = ModalControls & {
 	title: string;
@@ -20,6 +21,7 @@ export default function ConfirmationModal({
 	onConfirm,
 	onClose,
 }: Props) {
+	const { t } = useI18n();
 	const [isConfirming, setIsConfirming] = useState(false);
 	const [error, setError] = useState("");
 	const pending = useRef(false);
@@ -58,14 +60,14 @@ export default function ConfirmationModal({
 						disabled={isConfirming}
 						onClick={handleClose}
 					>
-						{cancelLabel}
+						{t(cancelLabel)}
 					</button>
 					<button
 						type="button"
 						disabled={isConfirming}
 						onClick={() => void handleConfirm()}
 					>
-						{confirmLabel}
+						{t(confirmLabel)}
 					</button>
 				</>
 			}

@@ -1,3 +1,5 @@
+import { useI18n } from "../../../shared/i18n/I18nProvider";
+import { T } from "../../../shared/i18n/I18nProvider";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, KeyboardEvent, ChangeEvent } from "react";
 import { MAX_MESSAGE_LENGTH } from "../model/types";
@@ -19,6 +21,7 @@ export default function MessageComposer({
   inputId?: string;
   placeholder?: string;
 }) {
+  const { t } = useI18n();
   const [draft, setDraft] = useState("");
   const draftInput = useRef<HTMLTextAreaElement>(null);
   const wasSending = useRef(sending);
@@ -59,11 +62,11 @@ export default function MessageComposer({
   return (
     <form className="chat-composer" onSubmit={onSubmit}>
       <label htmlFor={inputId} className="messaging-sr-only">
-        Message to {recipientName}
+        <T id={"Message to"} /> {recipientName}
       </label>
       <textarea
         id={inputId}
-        placeholder={placeholder}
+        placeholder={t(placeholder)}
         maxLength={MAX_MESSAGE_LENGTH}
         rows={2}
         ref={draftInput}
@@ -74,10 +77,10 @@ export default function MessageComposer({
         onKeyDown={onKeyDown}
       />
       <button type="submit" disabled={sending || !draft.trim() || loading}>
-        {sending ? "Sending…" : "Send"}
+        {sending ? t("Sending…") : t("Send")}
       </button>
       <small>
-        {draft.length}/{MAX_MESSAGE_LENGTH} · Shift+Enter for a new line
+        {draft.length}/{MAX_MESSAGE_LENGTH} <T id={"· Shift+Enter for a new line"} />
       </small>
     </form>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "../../../shared/i18n/I18nProvider";
 
 import { useReducer } from "react";
 import { initialState, reducer } from "../model/reducer";
@@ -22,11 +23,12 @@ const unaryOperations: { label: string; operation: UnaryOperation }[] = [
 ];
 
 export default function Calculator() {
+  const { t } = useI18n();
 	const [state, dispatch] = useReducer(reducer, initialState);
 
 	return (
-		<section className="calculator" aria-label="Calculator">
-			<output className="display" aria-live="polite" aria-label="Display">
+		<section className="calculator" aria-label={t("Calculator")}>
+			<output className="display" aria-live="polite" aria-label={t("Display")}>
 				{state.display || "0"}
 			</output>
 			<div className="calculator-toolbar">
@@ -34,15 +36,15 @@ export default function Calculator() {
 					type="button"
 					className="angle-mode"
 					aria-label={`Angle mode: ${state.angleMode === "DEG" ? "degrees" : "radians"}; switch mode`}
-					title="Switch between degrees and radians"
+					title={t("Switch between degrees and radians")}
 					onClick={() => dispatch({ type: ActionType.TOGGLE_ANGLE_MODE })}
 				>
 					{state.angleMode}
 				</button>
 				<button
 					type="button"
-					aria-label="Delete last digit"
-					title="Delete last digit"
+					aria-label={t("Delete last digit")}
+					title={t("Delete last digit")}
 					onClick={() => dispatch({ type: ActionType.BACKSPACE })}
 				>
 					<span className="material-icons" aria-hidden="true">
@@ -51,8 +53,8 @@ export default function Calculator() {
 				</button>
 				<button
 					type="button"
-					aria-label="Change sign"
-					title="Change sign"
+					aria-label={t("Change sign")}
+					title={t("Change sign")}
 					onClick={() => dispatch({ type: ActionType.TOGGLE_SIGN })}
 				>
 					±
@@ -60,13 +62,13 @@ export default function Calculator() {
 				<button
 					type="button"
 					className="clear"
-					aria-label="Clear calculator"
+					aria-label={t("Clear calculator")}
 					onClick={() => dispatch({ type: ActionType.CLEAR })}
 				>
 					C
 				</button>
 			</div>
-			<div className="scientific-buttons" aria-label="Scientific functions">
+			<div className="scientific-buttons" aria-label={t("Scientific functions")}>
 				{unaryOperations.map(({ label, operation }) => (
 					<button
 						type="button"
@@ -103,7 +105,7 @@ export default function Calculator() {
 					<button
 						type="button"
 						className="decimal"
-						aria-label="Decimal point"
+						aria-label={t("Decimal point")}
 						onClick={() => dispatch({ type: ActionType.ADD_NUMBER, payload: "." })}
 					>
 						.
@@ -125,7 +127,7 @@ export default function Calculator() {
 					<button
 						type="button"
 						className="calculate"
-						aria-label="Calculate"
+						aria-label={t("Calculate")}
 						onClick={() => dispatch({ type: ActionType.CALCULATE })}
 					>
 						=

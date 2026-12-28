@@ -1,4 +1,5 @@
 "use client";
+import { T, useI18n } from "../../../shared/i18n/I18nProvider";
 
 import { fetchData } from "../../../shared/lib/fetchData";
 import { ERROR_MESSAGES } from "../../../constants/errors";
@@ -14,6 +15,7 @@ import { Asset, AuthenticatedUser, getCurrentUser } from "../model/assetHelpers"
 export type AssetsPageProps = { initialAssets?: Asset[]; initialUser?: AuthenticatedUser | null; initialError?: string };
 
 export default function AssetsPage({ initialAssets, initialUser, initialError = "" }: AssetsPageProps) {
+	const { t } = useI18n();
 	const [assets, setAssets] = useState<Asset[]>(initialAssets ?? []);
 	const [isLoading, setIsLoading] = useState(initialAssets === undefined);
 	const [message, setMessage] = useState(initialError);
@@ -82,7 +84,7 @@ export default function AssetsPage({ initialAssets, initialUser, initialError = 
 	const openDelete = (asset: Asset) =>
 		openModal(ConfirmationModal, {
 			title: "Delete asset",
-			message: `Are you sure you want to delete asset ${asset.name}?`,
+			message: t("Are you sure you want to delete asset {name}?", { name: asset.name }),
 			confirmLabel: "Delete",
 			onConfirm: () => handleDelete(asset.id),
 		});
@@ -95,12 +97,11 @@ export default function AssetsPage({ initialAssets, initialUser, initialError = 
 		<main className="assets-page">
 			<section className="assets-heading">
 				<div>
-					<p className="eyebrow">Asset Management</p>
-					<h1>Your assets</h1>
+					<p className="eyebrow"><T id={"Asset Management"} /></p>
+					<h1><T id={"Your assets"} /></h1>
 					{!user ? null : (
 						<p>
-							Upload, preview, download, and manage every file you
-							add.
+							<T id={"Upload, preview, download, and manage every file you add."} />
 						</p>
 					)}
 				</div>
@@ -111,13 +112,13 @@ export default function AssetsPage({ initialAssets, initialUser, initialError = 
 						disabled={!user}
 						onClick={openUpload}
 					>
-						Upload assets
+						<T id={"Upload assets"} />
 					</button>
 				)}
 			</section>
 			{message && (
 				<p className="asset-message" role="status">
-					{message}
+					<T id={message} />
 				</p>
 			)}
 			{!user ? null : (
@@ -127,20 +128,18 @@ export default function AssetsPage({ initialAssets, initialUser, initialError = 
 				>
 					<div className="library-heading">
 						<div>
-							<h2 id="asset-library-title">Asset library</h2>
+							<h2 id="asset-library-title"><T id={"Asset library"} /></h2>
 							<p>
-								{assets.length} asset
-								{assets.length === 1 ? "" : "s"} available to{" "}
-								{user?.name ?? "your account"}
+								{t("Assets available to {name}: {count}", { name: user?.name ?? t("your account"), count: assets.length })}
 							</p>
 						</div>
 					</div>
 					{isLoading ? (
-						<p className="asset-empty">Loading assets…</p>
+						<p className="asset-empty"><T id={"Loading assets…"} /></p>
 					) : assets.length === 0 ? (
 						<div className="asset-empty">
-							<strong>No assets yet</strong>
-							<span>Upload a file to build your library.</span>
+							<strong><T id={"No assets yet"} /></strong>
+							<span><T id={"Upload a file to build your library."} /></span>
 						</div>
 					) : (
 						<div className="asset-grid">

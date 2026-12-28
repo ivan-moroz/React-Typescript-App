@@ -1,4 +1,5 @@
 "use client";
+import { T, useI18n } from "../../../shared/i18n/I18nProvider";
 
 import { fetchData } from "../../../shared/lib/fetchData";
 import { ERROR_MESSAGES } from "../../../constants/errors";
@@ -16,6 +17,7 @@ const PAGE_SIZE = 10;
 export type UsersTableProps = { initialUsers?: User[]; initialError?: string };
 
 function UsersTable({ initialUsers, initialError = "" }: UsersTableProps) {
+	const { t } = useI18n();
 	const [state, dispatch] = useReducer(reducer, { ...initialState, users: initialUsers ?? [] });
 	const [isLoading, setIsLoading] = useState<boolean>(initialUsers === undefined);
 	const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
@@ -115,7 +117,7 @@ function UsersTable({ initialUsers, initialError = "" }: UsersTableProps) {
 	const handleRequestDeleteUser = (user: User) =>
 		openModal(ConfirmationModal, {
 			title: "Delete user",
-			message: `Are you sure to delete user ${user.name}?`,
+			message: t("Are you sure to delete user {name}?", { name: user.name }),
 			confirmLabel: "Delete",
 			onConfirm: async () => {
 				setError("");
@@ -214,19 +216,19 @@ function UsersTable({ initialUsers, initialError = "" }: UsersTableProps) {
 	];
 	return (
 		<div>
-			{isLoading && <p>Loading table data...</p>}
-			{error && <p>{error}</p>}
+			{isLoading && <p><T id={"Loading table data..."} /></p>}
+			{error && <p><T id={error} /></p>}
 			<div className="input-group">
 				<button
 					data-testid="table-add-user"
 					onClick={handleStartCreateUser}
 				>
-					Add User
+					<T id={"Add User"} />
 				</button>
 			</div>
 			{state.users.length === 0 ? (
 				!isLoading && !error ? (
-					<p>No users found.</p>
+					<p><T id={"No users found."} /></p>
 				) : null
 			) : (
 				<div

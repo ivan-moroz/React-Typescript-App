@@ -1,4 +1,7 @@
+ "use client";
+
 import type { ReactNode } from "react";
+import { useI18n } from "../../i18n/I18nProvider";
 
 
 type ModalProps = {
@@ -16,6 +19,7 @@ export default function Modal({
 	footer,
 	onClose,
 }: ModalProps) {
+	const { t } = useI18n();
 	if (!isOpen) {
 		return null;
 	}
@@ -30,10 +34,10 @@ export default function Modal({
 				onClick={(event) => event.stopPropagation()}
 			>
 				<div className="modal-header">
-					<h2 id="modal-title">{title}</h2>
+					<h2 id="modal-title">{t(title)}</h2>
 					<button
 						type="button"
-						aria-label="Close modal"
+						aria-label={t("Close modal")}
 						onClick={onClose}
 					>
 						<span className="material-icons" aria-hidden="true">close</span>

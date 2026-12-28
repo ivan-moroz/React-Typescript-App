@@ -129,6 +129,28 @@
 	}
 }
 
+.locale-switch {
+	align-items: center;
+	background: $color-charcoal;
+	border: 1px solid $color-surface;
+	border-radius: 5px;
+	color: $color-off-white;
+	display: inline-flex;
+	gap: 4px;
+	padding: 4px 6px;
+
+	.material-icons { font-size: 18px; }
+	select {
+		background: transparent;
+		border: 0;
+		color: inherit;
+		cursor: pointer;
+		font: inherit;
+		max-width: 110px;
+		option { background: $color-dark; color: $color-off-white; }
+	}
+}
+
 .messages-link {
 	align-items: center;
 	background: $color-charcoal;

@@ -1,3 +1,5 @@
+import { useI18n } from "../../../shared/i18n/I18nProvider";
+import { T } from "../../../shared/i18n/I18nProvider";
 import { useCallback, useEffect, useReducer, useRef } from "react";
 import MessagingPanel from "./MessagingPanel";
 import { subscribeMessagingUnread } from "../client/events";
@@ -20,6 +22,7 @@ export default function Messaging({
   showTrigger?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
+  const { t } = useI18n();
   const [state, dispatch] = useReducer(
     messagingReducer,
     { snapshot: initialData, open: initialOpen },
@@ -97,11 +100,11 @@ export default function Messaging({
         className="messaging-panel"
         hidden={!open}
         role="dialog"
-        aria-label="Private messages"
+        aria-label={t("Private messages")}
       >
         <header className="messaging-heading">
-          <h2>Messages</h2>
-          <button type="button" onClick={close} aria-label="Close messages">
+          <h2><T id={"Messages"} /></h2>
+          <button type="button" onClick={close} aria-label={t("Close messages")}>
             <span className="material-icons" aria-hidden="true">
               close
             </span>
@@ -118,9 +121,9 @@ export default function Messaging({
           />
         ) : (
           <div className="messaging-empty">
-            {error && <p role="alert">{error}</p>}
-            <p>Log in to send private messages.</p>
-            <a href="/login">Log in</a>
+            {error && <p role="alert"><T id={error} /></p>}
+            <p><T id={"Log in to send private messages."} /></p>
+            <a href="/login"><T id={"Log in"} /></a>
           </div>
         )}
         {user && (
@@ -128,7 +131,7 @@ export default function Messaging({
             className="messaging-more"
             href="/messaging"
           >
-            Open full inbox
+            <T id={"Open full inbox"} />
           </a>
         )}
       </section>

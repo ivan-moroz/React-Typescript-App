@@ -1,3 +1,5 @@
+import { useI18n } from "../../../shared/i18n/I18nProvider";
+import { T } from "../../../shared/i18n/I18nProvider";
 import { useEffect, useRef } from "react";
 import type { ChatMessage } from "../model/types";
 import { messageTime } from "../model/utils";
@@ -29,6 +31,7 @@ export default function MessageList({
   emptyMessage?: string;
   allowDelete?: boolean;
 }) {
+  const { t } = useI18n();
   const log = useRef<HTMLDivElement>(null);
   const nearBottom = useRef(true);
   const latest = messages[messages.length - 1];
@@ -88,14 +91,14 @@ export default function MessageList({
           className={`chat-message ${message.senderId === currentUserId ? "is-mine" : "is-theirs"}${message.pending ? " is-pending" : ""}`}
         >
           <p>
-            {message.deletedAt ? <em>Message deleted</em> : message.content}
+            {message.deletedAt ? <em><T id={"Message deleted"} /></em> : message.content}
           </p>
           <time dateTime={message.createdAt}>
             {messageTime(message.createdAt)}
             {message.pending && (
               <span className="chat-message-pending" role="status">
                 {" "}
-                · Sending…
+                <T id={"· Sending…"} />
               </span>
             )}
           </time>
@@ -106,7 +109,7 @@ export default function MessageList({
             <button
               className="chat-delete-message"
               type="button"
-              aria-label="Delete message"
+              aria-label={t("Delete message")}
               onClick={onDeleteMessageClick(message.id)}
             >
               <span className="material-icons" aria-hidden="true">

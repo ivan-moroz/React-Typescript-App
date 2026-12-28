@@ -2,6 +2,8 @@ import NavigationRealtime from "./NavigationRealtime";
 import RegisterButton from "./RegisterButton";
 import AIChatTrigger from "../../ai/ui/AIChatTrigger";
 import { formatUnreadCount } from "../../messaging/model/utils";
+import { T } from "../../../shared/i18n/I18nProvider";
+import LocaleSwitch from "../../../shared/i18n/LocaleSwitch";
 
 type ServerNavigationProps = {
   pathname: string;
@@ -20,6 +22,7 @@ const links = [
   ["/todo", "ToDo"],
   ["/calculator", "Calculator"],
   ["/puzzle", "Puzzle"],
+  ["/wrigglits", "Wrigglits"],
 ] as const;
 
 export default function ServerNavigation({
@@ -43,22 +46,23 @@ export default function ServerNavigation({
         <div className="navigation-links">
           {visibleLinks.map(([href, label]) => (
             <a key={href} href={href} aria-current={pathname === href ? "page" : undefined}>
-              {label}
+              <T id={label} />
             </a>
           ))}
         </div>
         <div className="header-account">
+          <LocaleSwitch />
           {user ? (
             <div className="authenticated-user">
               <b>{user.name}</b>
               <form action="/api/auth/logout" method="post">
                 <input type="hidden" name="from" value={from} />
-                <button type="submit">Log out</button>
+                <button type="submit"><T id="Log out" /></button>
               </form>
             </div>
           ) : (
             <>
-              <a href={`/login?from=${encodeURIComponent(from)}`}>Login</a>
+              <a href={`/login?from=${encodeURIComponent(from)}`}><T id="Login" /></a>
               <RegisterButton />
             </>
           )}

@@ -1,10 +1,13 @@
 "use client";
+import { useI18n } from "../../../shared/i18n/I18nProvider";
+import { T } from "../../../shared/i18n/I18nProvider";
 
 import { ERROR_MESSAGES } from "../../../constants/errors";
 import { useEffect, useRef, useState } from "react";
 import { mergeSequence, parseNumbers } from "../model/solver";
 
 export default function PuzzlePage() {
+  const { t } = useI18n();
 	const worker = useRef<Worker | null>(null);
 	const request = useRef(0);
 	const [busy, setBusy] = useState(false);
@@ -84,12 +87,11 @@ export default function PuzzlePage() {
 
 	return (
 		<main className="app puzzle-page">
-			<h1>Number puzzle</h1>
+			<h1><T id={"Number puzzle"} /></h1>
 			<p>
-				Upload numbers and find the longest chain. The last two digits
-				of each number must match the first two of the next.
+				<T id={"Upload numbers and find the longest chain. The last two digits of each number must match the first two of the next."} />
 			</p>
-			<label htmlFor="puzzle-file">Choose a .txt file</label>
+			<label htmlFor="puzzle-file"><T id={"Choose a .txt file"} /></label>
 			<input
 				id="puzzle-file"
 				type="file"
@@ -101,49 +103,45 @@ export default function PuzzlePage() {
 				}}
 			/>
 			<p className="puzzle-help">
-				Separate numbers with spaces, newlines, commas, or semicolons.
-				Use at least two digits per number. Leading zeros are preserved;
-				each entry can be used once, including duplicate entries.
+				<T id={"Separate numbers with spaces, newlines, commas, or semicolons. Use at least two digits per number. Leading zeros are preserved; each entry can be used once, including duplicate entries."} />
 			</p>
 			<p className="puzzle-example">
-				Example: <code>1234 3456 5678</code> → <code>12345678</code>
+				<T id={"Example:"} /> <code>1234 3456 5678</code> → <code>12345678</code>
 			</p>
 			{busy && (
 				<div role="status">
 					<p>
-						Finding the longest sequence for {fileName}… Complex
-						files may take time.
+						{t("Finding the longest sequence for {file}… Complex files may take time.", { file: fileName })}
 					</p>
 					<button type="button" onClick={cancel}>
-						Cancel
+						<T id={"Cancel"} />
 					</button>
 				</div>
 			)}
-			{error && <p role="alert">{error}</p>}
+			{error && <p role="alert"><T id={error} /></p>}
 			{sequence && (
 				<section
 					aria-labelledby="puzzle-result-title"
 					aria-live="polite"
 				>
-					<h2 id="puzzle-result-title">Longest sequence</h2>
+					<h2 id="puzzle-result-title"><T id={"Longest sequence"} /></h2>
 					<p>
-						Used {sequence.length} of {total} numbers from{" "}
-						{fileName}.
+						{t("Used {count} of {total} numbers from {file}.", { count: sequence.length, total, file: fileName })}
 					</p>
 					<div
 						className="puzzle-row"
 						tabIndex={0}
 						role="region"
-						aria-label="Merged result"
+						aria-label={t("Merged result")}
 					>
 						<code>{mergeSequence(sequence)}</code>
 					</div>
-					<h3>Number order</h3>
+					<h3><T id={"Number order"} /></h3>
 					<div
 						className="puzzle-row"
 						tabIndex={0}
 						role="region"
-						aria-label="Number order"
+						aria-label={t("Number order")}
 					>
 						<code>{sequence.join(" → ")}</code>
 					</div>

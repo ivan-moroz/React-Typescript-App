@@ -1,3 +1,5 @@
+import { useI18n } from "../../../shared/i18n/I18nProvider";
+import { T } from "../../../shared/i18n/I18nProvider";
 import { fetchData } from "../../../shared/lib/fetchData";
 import { ERROR_MESSAGES } from "../../../constants/errors";
 import { FormEvent, useState } from "react";
@@ -11,6 +13,7 @@ export default function LoginPage({
 	from?: string | null;
 	onNavigate?: (href: string) => void;
 } = {}) {
+  const { t } = useI18n();
 	const from = initialFrom ?? (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("from"));
 	const returnTo =
 		typeof from === "string" &&
@@ -54,10 +57,10 @@ export default function LoginPage({
 
 	return (
 		<main className="app login-page">
-			<h1>Log in</h1>
+			<h1><T id={"Log in"} /></h1>
 			<form onSubmit={(event) => void handleSubmit(event)}>
 				<label>
-					Email
+					<T id={"Email"} />
 					<input
 						type="email"
 						value={email}
@@ -67,7 +70,7 @@ export default function LoginPage({
 					/>
 				</label>
 				<label>
-					Password
+					<T id={"Password"} />
 					<input
 						type="password"
 						value={password}
@@ -76,9 +79,9 @@ export default function LoginPage({
 						required
 					/>
 				</label>
-				{error && <p role="alert">{error}</p>}
+				{error && <p role="alert"><T id={error} /></p>}
 				<button type="submit" disabled={isSubmitting}>
-					{isSubmitting ? "Logging in..." : "Log in"}
+					{isSubmitting ? t("Logging in...") : t("Log in")}
 				</button>
 			</form>
 		</main>

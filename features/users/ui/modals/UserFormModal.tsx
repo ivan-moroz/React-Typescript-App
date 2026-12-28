@@ -1,3 +1,5 @@
+import { useI18n } from "../../../../shared/i18n/I18nProvider";
+import { T } from "../../../../shared/i18n/I18nProvider";
 import { fetchData } from "../../../../shared/lib/fetchData";
 import { ERROR_MESSAGES } from "../../../../constants/errors";
 import React, { useState } from "react";
@@ -15,6 +17,7 @@ export default function UserFormModal({
 	onSaved,
 	onClose,
 }: Props) {
+  const { t } = useI18n();
 	const isEditingUser = user !== undefined;
 	const isRegistering = isRegistration && !isEditingUser;
 	const [isSubmitting, setIsSubmitting] = useState(false);
@@ -104,13 +107,13 @@ export default function UserFormModal({
 		<Modal
 			isOpen
 			title={
-				isEditingUser ? "Edit user" : isRegistering ? "Register" : "Create user"
+				isEditingUser ? t("Edit user") : isRegistering ? t("Register") : t("Create user")
 			}
 			onClose={onClose}
 			footer={
 				<>
 					<button type="button" onClick={onClose}>
-						Cancel
+						<T id={"Cancel"} />
 					</button>
 					<button
 						type="submit"
@@ -118,12 +121,12 @@ export default function UserFormModal({
 						disabled={isSubmitting}
 					>
 						{isSubmitting
-							? "Saving..."
+							? t("Saving...")
 							: isEditingUser
-								? "Update User"
+								? t("Update User")
 								: isRegistering
-									? "Register"
-									: "Save User"}
+									? t("Register")
+									: t("Save User")}
 					</button>
 				</>
 			}
@@ -135,7 +138,7 @@ export default function UserFormModal({
 			>
 				<input
 					type="text"
-					placeholder="Name"
+					placeholder={t("Name")}
 					value={userForm.name}
 					onChange={(event) =>
 						handleInputChange("name", event.target.value)
@@ -143,7 +146,7 @@ export default function UserFormModal({
 				/>
 				<input
 					type="email"
-					placeholder="Email"
+					placeholder={t("Email")}
 					value={userForm.email}
 					onChange={(event) =>
 						handleInputChange("email", event.target.value)
@@ -151,7 +154,7 @@ export default function UserFormModal({
 				/>
 				<input
 					type="number"
-					placeholder="Age"
+					placeholder={t("Age")}
 					value={userForm.age}
 					onChange={(event) =>
 						handleInputChange("age", event.target.value)
@@ -159,7 +162,7 @@ export default function UserFormModal({
 				/>
 				<input
 					type="text"
-					placeholder="City"
+					placeholder={t("City")}
 					value={userForm.city}
 					onChange={(event) =>
 						handleInputChange("city", event.target.value)
@@ -169,15 +172,15 @@ export default function UserFormModal({
 					type="password"
 					placeholder={
 						isEditingUser
-							? "Password (leave blank to keep current)"
-							: "Password"
+							? t("Password (leave blank to keep current)")
+							: t("Password")
 					}
 					value={userForm.password}
 					onChange={(event) =>
 						handleInputChange("password", event.target.value)
 					}
 				/>
-				{formError && <p>{formError}</p>}
+				{formError && <p><T id={formError} /></p>}
 			</form>
 		</Modal>
 	);

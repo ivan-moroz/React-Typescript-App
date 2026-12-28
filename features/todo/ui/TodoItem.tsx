@@ -1,3 +1,4 @@
+import { useI18n } from "../../../shared/i18n/I18nProvider";
 import { Props } from "../model/types";
 
 export function TodoItem({
@@ -5,6 +6,7 @@ export function TodoItem({
 	onToggle,
 	onAction,
 }: Props) {
+  const { t } = useI18n();
 	return (
 		<li className={`todo-item ${todo.completed ? "completed" : ""}`}>
 			<label>
@@ -17,7 +19,7 @@ export function TodoItem({
 			</label>
 
 			<button
-				aria-label="Remove todo"
+				aria-label={t("Remove todo")}
 				onClick={() => onAction(todo.id)}
 			>
 				<span className="material-icons">delete</span>

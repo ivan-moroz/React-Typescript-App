@@ -11,7 +11,7 @@ RUN npm ci
 
 COPY . .
 RUN npx prisma generate
-RUN npm run train
+# RUN npm run train
 RUN npm run build:backend
 
 ENV NODE_ENV=production

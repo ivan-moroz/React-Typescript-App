@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "../../../shared/i18n/I18nProvider";
+import { T } from "../../../shared/i18n/I18nProvider";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { fetchData } from "../../../shared/lib/fetchData";
@@ -14,6 +16,7 @@ const CURRENT_USER_ID = 1;
 const AI_CONVERSATION_ID = "local-language-model-chat";
 
 export default function AIChatPanelHost() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sending, setSending] = useState(false);
@@ -150,20 +153,20 @@ export default function AIChatPanelHost() {
         className="messaging-panel"
         hidden={!open}
         role="dialog"
-        aria-label="AI chat"
+        aria-label={t("AI chat")}
         aria-busy={sending}
       >
         <header className="chat-heading ai-chat-heading">
-          <h3>Local language model</h3>
+          <h3><T id={"Local language model"} /></h3>
           <button
             type="button"
-            aria-label="Close AI chat"
+            aria-label={t("Close AI chat")}
             onClick={() => close(true)}
           >
             <span className="material-icons" aria-hidden="true">close</span>
           </button>
         </header>
-        {error && <p role="alert" className="messaging-error">{error}</p>}
+        {error && <p role="alert" className="messaging-error"><T id={error} /></p>}
         <MessageList
           messages={messages}
           currentUserId={CURRENT_USER_ID}
@@ -185,7 +188,7 @@ export default function AIChatPanelHost() {
           active={open}
           onSend={send}
           inputId="ai-chat-draft"
-          placeholder="Message the AI…"
+          placeholder={t("Message the AI…")}
         />
       </section>
     </div>

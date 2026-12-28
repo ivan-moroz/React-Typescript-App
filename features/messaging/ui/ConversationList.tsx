@@ -1,3 +1,4 @@
+import { useI18n } from "../../../shared/i18n/I18nProvider";
 import type { ConversationSummary } from "../model/types";
 import { messageTime } from "../model/utils";
 
@@ -12,6 +13,7 @@ export default function ConversationList({
   serverNavigation?: boolean;
   onDelete?: (conversation: ConversationSummary) => void;
 }) {
+  const { t } = useI18n();
   const onSelectConversation = (conversation: ConversationSummary) => () => {
     onSelect(conversation);
   };
@@ -33,7 +35,7 @@ export default function ConversationList({
               )}
             </span>
             <span className="conversation-preview">
-              {conversation.lastMessage?.deletedAt ? 'Message deleted' : conversation.lastMessage?.content ?? "Start a conversation"}
+              {conversation.lastMessage?.deletedAt ? t("Message deleted") : conversation.lastMessage?.content ?? t("Start a conversation")}
             </span>
             {conversation.unreadCount > 0 && (
               <span className="conversation-unread">

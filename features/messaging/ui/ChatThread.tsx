@@ -1,3 +1,5 @@
+import { useI18n } from "../../../shared/i18n/I18nProvider";
+import { T } from "../../../shared/i18n/I18nProvider";
 import { useEffect, useRef, useState } from "react";
 import ConfirmationModal from '../../../shared/ui/modal/ConfirmationModal';
 import { useChatMessages } from "../client/hooks/useChatMessages";
@@ -30,6 +32,7 @@ export default function ChatThread({
   onDeleteConversation?: () => void;
   onConversationDeleted?: () => void;
 }) {
+  const { t } = useI18n();
   const {
     messages,
     loading,
@@ -64,7 +67,7 @@ export default function ChatThread({
         <button
           type="button"
           onClick={onBack}
-          aria-label="Back to conversations"
+          aria-label={t("Back to conversations")}
         >
           <span className="material-icons" aria-hidden="true">
             arrow_back
@@ -75,7 +78,7 @@ export default function ChatThread({
           <button
             className="chat-delete-conversation"
             type="button"
-            aria-label="Delete conversation"
+            aria-label={t("Delete conversation")}
             onClick={onDeleteConversation}
           >
             <span className="material-icons" aria-hidden="true">
@@ -86,7 +89,7 @@ export default function ChatThread({
       </div>
       {error && (
         <p role="alert" className="messaging-error">
-          {error}
+          <T id={error} />
         </p>
       )}
       <MessageList
@@ -107,11 +110,11 @@ export default function ChatThread({
           onSend={send}
         />
       ) : (
-        <p className="messaging-empty">This user is no longer available.</p>
+        <p className="messaging-empty"><T id={"This user is no longer available."} /></p>
       )}
       {deletingMessage && (
         <ConfirmationModal
-          title="Delete message"
+          title={t("Delete message")}
           message="Delete this message for everyone? This cannot be undone."
           confirmLabel="Delete"
           onClose={onCloseDeleteMessage}

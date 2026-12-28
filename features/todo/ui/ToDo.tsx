@@ -1,4 +1,6 @@
 "use client";
+import { useI18n } from "../../../shared/i18n/I18nProvider";
+import { T } from "../../../shared/i18n/I18nProvider";
 
 import { fetchData } from "../../../shared/lib/fetchData";
 import React, { useEffect, useReducer, useState } from "react";
@@ -7,6 +9,7 @@ import { TodoItem } from "./TodoItem";
 import { ActionType, Types } from "../model/types";
 
 export default function ToDo() {
+  const { t } = useI18n();
 	const [state, dispatch] = useReducer(reducer, initialState);
 	const [input, setInput] = useState("");
 	const [error, setError] = useState("");
@@ -72,14 +75,14 @@ export default function ToDo() {
 						data-testid="todo-input"
 						value={input}
 						onChange={(e) => setInput(e.target.value)}
-						placeholder="Add task"
+						placeholder={t("Add task")}
 					/>
 					<button data-testid="todo-add-button" type="submit">
-						Add
+						<T id={"Add"} />
 					</button>
 				</form>
 			)}
-			{error && <p role="alert">{error}</p>}
+			{error && <p role="alert"><T id={error} /></p>}
 
 			<ul className="todo-list">
 				{state.todos.map((todo) => (
