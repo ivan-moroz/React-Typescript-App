@@ -51,7 +51,12 @@ describe("Wrigglits projectile rendering", () => {
       if (power === 2) expect(context.closePath).toHaveBeenCalled();
       if (power === 3) expect(context.arc).toHaveBeenCalledTimes(10);
       if (power === 4) expect(context.arc).toHaveBeenCalledTimes(5);
-      if (power === 5) expect(context.arc).toHaveBeenCalledTimes(7);
+      if (power === 5) {
+        expect(context.arc).toHaveBeenCalledTimes(7);
+        expect(context.strokeStyle).toBe("#fff");
+        expect(context.lineTo).toHaveBeenCalledWith(4, 0);
+        expect(context.lineTo).toHaveBeenCalledWith(0, 4);
+      }
     }
   });
 

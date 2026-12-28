@@ -394,21 +394,22 @@ export function drawProjectile(ctx: CanvasRenderingContext2D, shot: NonNullable<
       break;
     }
     case 5: {
-      drawShadedSphere(ctx, 0, 0, 8, ["#ffc17b", "#b95635", "#452830"]);
+      drawShadedSphere(ctx, 0, 0, 10, ["#c5cbd2", "#69727e", "#252d39"]);
       ctx.shadowBlur = 0;
-      ctx.fillStyle = "#ffcf70";
-      for (const [x, y] of [[-8, -5], [-9, 0], [-8, 5], [-3, -10], [-3, 10]] as const) {
+      ctx.fillStyle = "rgba(28,34,42,.45)";
+      for (const [x, y, radius] of [[4, 4, 1.2], [-4, 5, 0.8], [5, -4, 0.7], [-5, -3, 0.7], [0, 7, 0.6]] as const) {
         ctx.beginPath();
-        ctx.arc(x, y, 1.7, 0, Math.PI * 2);
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.strokeStyle = "#682f2e";
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.moveTo(-5, -5);
-      ctx.lineTo(-2, -2);
-      ctx.moveTo(-5, 5);
-      ctx.lineTo(-2, 2);
+      ctx.moveTo(-4, 0);
+      ctx.lineTo(4, 0);
+      ctx.moveTo(0, -4);
+      ctx.lineTo(0, 4);
       ctx.stroke();
       break;
     }
