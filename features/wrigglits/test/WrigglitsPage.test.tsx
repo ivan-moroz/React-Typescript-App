@@ -6,6 +6,7 @@ import { drawGame } from "../model/render";
 
 vi.mock("../model/render", () => ({
   drawGame: vi.fn(),
+  drawProjectile: vi.fn(),
   makeBackground: vi.fn(() => ({})),
   makeTerrainImage: vi.fn(() => ({})),
   NAMES: ["Peach", "Pip", "Mochi", "Bubbles", "Bolt", "Nori"],

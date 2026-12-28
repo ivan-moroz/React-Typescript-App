@@ -236,15 +236,6 @@ function drawWrigglit(ctx: CanvasRenderingContext2D, wrigglit: Wrigglit, active:
   // Tiny feet remain visible at the base of the body.
   for (const side of [-1, 1]) {
     ctx.beginPath();
-    ctx.moveTo(side * 7, -5);
-    ctx.lineTo(side * 10, -2);
-    ctx.strokeStyle = "#593e48";
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
-    ctx.strokeStyle = limb;
-    ctx.lineWidth = 1.2;
-    ctx.stroke();
-    ctx.beginPath();
     ctx.ellipse(side * 12, -1, 3.2, 1.7, 0, 0, Math.PI * 2);
     ctx.fillStyle = limb;
     ctx.fill();
@@ -279,20 +270,142 @@ function drawWrigglit(ctx: CanvasRenderingContext2D, wrigglit: Wrigglit, active:
   ctx.restore();
 }
 
+function drawShadedSphere(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number,
+  colors: readonly [string, string, string]) {
+  const gradient = ctx.createRadialGradient(x - radius * 0.35, y - radius * 0.4, 0.5,
+    x, y, radius * 1.2);
+  gradient.addColorStop(0, colors[0]);
+  gradient.addColorStop(0.55, colors[1]);
+  gradient.addColorStop(1, colors[2]);
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(x - radius * 0.35, y - radius * 0.4, Math.max(0.7, radius * 0.16), 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(255,255,255,.78)";
+  ctx.fill();
+}
+
+export function drawProjectile(ctx: CanvasRenderingContext2D, shot: NonNullable<Game["shot"]>, scale = 1) {
+  ctx.save();
+  ctx.translate(shot.x, shot.y);
+  ctx.rotate(Math.atan2(shot.vy, shot.vx));
+  ctx.scale(scale, scale);
+  ctx.shadowColor = POWERS[shot.power].color;
+  ctx.shadowBlur = 10;
+
+  switch (shot.power) {
+    case 0: {
+      const body = ctx.createLinearGradient(-7, -5, 6, 5);
+      body.addColorStop(0, "#a9b66d");
+      body.addColorStop(0.45, "#66743e");
+      body.addColorStop(1, "#303b24");
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.roundRect(-7, -5, 13, 10, 4);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#303b24";
+      ctx.lineWidth = 1.2;
+      for (const x of [-3, 0, 3]) {
+        ctx.beginPath();
+        ctx.moveTo(x, -4);
+        ctx.lineTo(x, 4);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#758247";
+      ctx.fillRect(-1, -8, 5, 3);
+      ctx.strokeStyle = "#c7c7a0";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(3, -7);
+      ctx.lineTo(7, -9);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(7, -9, 2, 0, Math.PI * 2);
+      ctx.stroke();
+      break;
+    }
+    case 1: {
+      drawShadedSphere(ctx, 0, 0, 7, ["#ffb27b", "#9b4b37", "#45252a"]);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#d7a060";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-3, -6);
+      ctx.lineTo(-5, -9);
+      ctx.lineTo(-8, -10);
+      ctx.stroke();
+      ctx.fillStyle = "#ffe27a";
+      ctx.beginPath();
+      ctx.moveTo(-8, -9);
+      ctx.quadraticCurveTo(-13, -13, -10, -16);
+      ctx.quadraticCurveTo(-9, -13, -6, -12);
+      ctx.quadraticCurveTo(-5, -9, -8, -9);
+      ctx.fill();
+      break;
+    }
+    case 2: {
+      const brass = ctx.createLinearGradient(0, -3, 0, 3);
+      brass.addColorStop(0, "#fff0a1");
+      brass.addColorStop(0.38, "#d9a43e");
+      brass.addColorStop(1, "#80511e");
+      ctx.fillStyle = brass;
+      ctx.beginPath();
+      ctx.moveTo(-9, -2.7);
+      ctx.lineTo(3, -2.7);
+      ctx.lineTo(8, 0);
+      ctx.lineTo(3, 2.7);
+      ctx.lineTo(-9, 2.7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#70481d";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-5, -2.5);
+      ctx.lineTo(-5, 2.5);
+      ctx.stroke();
+      break;
+    }
+    case 3: {
+      for (const [x, y, radius] of [[4, 0, 2.6], [0, -4, 2], [0, 4, 2], [-4, -2, 1.7], [-4, 2, 1.7]] as const) {
+        drawShadedSphere(ctx, x, y, radius, ["#fff1c2", "#c79a60", "#67452f"]);
+      }
+      break;
+    }
+    case 4: {
+      drawShadedSphere(ctx, 0, 0, 8, ["#e0e3e8", "#737c88", "#252d39"]);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "rgba(28,34,42,.45)";
+      for (const [x, y, radius] of [[3, 3, 1.2], [-3, 4, 0.8], [4, -3, 0.7]] as const) {
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      break;
+    }
+  }
+  ctx.restore();
+}
+
 export function drawGame(ctx: CanvasRenderingContext2D, game: Game, aim: Aim,
   background: HTMLCanvasElement, terrain: HTMLCanvasElement) {
   ctx.clearRect(0, 0, WIDTH, HEIGHT);
   ctx.drawImage(background, 0, 0);
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(terrain, 0, 0, COLS * CELL, ROWS * CELL);
+  let aimedProjectile: NonNullable<Game["shot"]> | null = null;
   if (game.phase === "ready") {
     const wrigglit = game.wrigglits[game.active];
     const shot = makeShot(wrigglit, aim.power, aim.angle, aim.direction, aim.strength);
+    aimedProjectile = { ...shot };
     ctx.fillStyle = POWERS[aim.power].color;
     for (let i = 0; i < 75; i++) {
       const result = advanceShot(game, shot, STEP);
       if (result !== "flying") break;
-      if (i % 5 === 0) {
+      if (i > 0 && i % 5 === 0) {
         ctx.beginPath();
         ctx.arc(shot.x, shot.y, 2.4, 0, Math.PI * 2);
         ctx.fill();
@@ -302,16 +415,8 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, aim: Aim,
   for (const wrigglit of game.wrigglits) if (wrigglit.hp > 0) {
     drawWrigglit(ctx, wrigglit, game.phase === "ready" && wrigglit.id === game.active);
   }
-  if (game.shot) {
-    const shot = game.shot;
-    ctx.shadowColor = POWERS[shot.power].color;
-    ctx.shadowBlur = 16;
-    ctx.fillStyle = POWERS[shot.power].color;
-    ctx.beginPath();
-    ctx.arc(shot.x, shot.y, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-  }
+  if (aimedProjectile) drawProjectile(ctx, aimedProjectile, 0.7);
+  if (game.shot) drawProjectile(ctx, game.shot);
   if (game.burst) {
     const b = game.burst;
     const progress = Math.min(1, b.age / 0.65);

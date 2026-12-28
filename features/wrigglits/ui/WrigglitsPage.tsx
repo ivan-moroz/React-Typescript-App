@@ -4,13 +4,26 @@ import { useEffect, useRef, useState } from "react";
 import {
   aimRotation, canMoveActive, canSkipPosition, chooseComputerAim, chooseComputerWalk, createGame, fireShot, hasAmmo, hasPassiveMotion, isGrounded, MAPS, moveActive, nextStrength, POWERS, rotateAim, skipPosition, stepComputerWalk, STEP, updateGame, WIDTH, HEIGHT,
 } from "../model/game";
-import type { Aim, Game, Mode } from "../model/game";
-import { drawGame, makeBackground, makeTerrainImage, NAMES, TEAM_COLORS } from "../model/render";
+import type { Aim, Game, Mode, Shot } from "../model/game";
+import { drawGame, drawProjectile, makeBackground, makeTerrainImage, NAMES, TEAM_COLORS } from "../model/render";
 import { useI18n } from "../../../shared/i18n/I18nProvider";
 
 const DEFAULT_AIM: Aim = { power: 0, angle: 45, direction: 1, strength: 60 };
 const EMPTY_MOVEMENT = { left: false, right: false, jump: false, drop: false };
-const POWER_ICONS = ["blur_circular", "flare", "my_location", "scatter_plot", "track_changes"] as const;
+
+function ProjectileIcon({ power }: { power: number }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(2, 0, 0, 2, 0, 0);
+    const shot: Shot = { x: 12, y: 12, vx: 1, vy: 0, age: 0, power, owner: 0 };
+    drawProjectile(ctx, shot, 0.7);
+  }, [power]);
+
+  return <canvas ref={canvasRef} className="wrigglits-power-icon" width={48} height={48} aria-hidden="true" />;
+}
 
 function describe(game: Game) {
   return {
@@ -505,8 +518,6 @@ export default function WrigglitsPage() {
       </section>
       <div className="wrigglits-controls">
         <section className="wrigglits-panel">
-          <h2>{t("Weapons and ammunition")}</h2>
-          <p className="wrigglits-ammo-team">{t("Team supplies")} {t(view.team === 0 ? "Orange" : "Blue")}</p>
           <div className="wrigglits-powers">
             {POWERS.map((power, index) => (
               <button key={power.name} type="button" disabled={!canAim || view.ammo[index] === 0} aria-pressed={aim.power === index}
@@ -514,7 +525,7 @@ export default function WrigglitsPage() {
                 title={`${t(power.name)} · ${power.damage} HP · ${t(power.trajectory === "arc" ? "Arc" : "Straight")}`}
                 style={{ "--power-color": power.color } as React.CSSProperties}
                 onClick={() => selectPower(index)}>
-                <span className="material-icons wrigglits-power-icon" aria-hidden="true">{POWER_ICONS[index]}</span>
+                <ProjectileIcon power={index} />
                 <b className="wrigglits-ammo" aria-hidden="true">{view.ammo[index] === null ? "∞" : view.ammo[index]}</b>
               </button>
             ))}
