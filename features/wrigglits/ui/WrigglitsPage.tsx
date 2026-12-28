@@ -508,13 +508,22 @@ export default function WrigglitsPage() {
             </button>
           </div>
         )}
-        </div>
         {view.phase === "over" && (
-          <div className="wrigglits-result">
-            <strong>{winnerText}</strong>
-            <button type="button" onClick={() => reset()}>{t("New game")}</button>
+          <div className={`wrigglits-result${view.winner === null ? " wrigglits-result-draw" : ""}`}>
+            {view.winner !== null && (
+              <div className="wrigglits-fireworks" aria-hidden="true">
+                <span className="wrigglits-firework wrigglits-firework-one" />
+                <span className="wrigglits-firework wrigglits-firework-two" />
+                <span className="wrigglits-firework wrigglits-firework-three" />
+              </div>
+            )}
+            <div className="wrigglits-victory-content">
+              <strong>{winnerText}</strong>
+              <button type="button" onClick={() => reset()}>{t("New game")}</button>
+            </div>
           </div>
         )}
+        </div>
       </section>
       <div className="wrigglits-controls">
         <section className="wrigglits-panel">

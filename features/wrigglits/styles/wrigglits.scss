@@ -245,12 +245,77 @@
 }
 
 .wrigglits-result {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  padding: 16px;
-  background: #22334c;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 14px;
+  background: radial-gradient(ellipse at center, rgba(16, 24, 51, .66), rgba(16, 24, 51, .16));
+}
+
+.wrigglits-fireworks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.wrigglits-firework {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  box-shadow:
+    0 -42px currentColor, 30px -30px currentColor, 42px 0 currentColor, 30px 30px currentColor,
+    0 42px currentColor, -30px 30px currentColor, -42px 0 currentColor, -30px -30px currentColor,
+    0 -24px 0 1px currentColor, 17px -17px 0 1px currentColor, 24px 0 0 1px currentColor,
+    17px 17px 0 1px currentColor, 0 24px 0 1px currentColor, -17px 17px 0 1px currentColor,
+    -24px 0 0 1px currentColor, -17px -17px 0 1px currentColor;
+  animation: wrigglits-firework-burst 2.4s ease-out infinite;
+}
+
+.wrigglits-firework-one { left: 23%; top: 34%; color: #ffcf5c; }
+.wrigglits-firework-two { left: 76%; top: 30%; color: #ff8fc8; animation-delay: .55s; }
+.wrigglits-firework-three { left: 52%; top: 18%; color: #76ddff; animation-delay: 1.1s; }
+
+.wrigglits-victory-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  max-width: 100%;
+  padding: 20px 26px;
+  border: 1px solid rgba(216, 235, 255, .38);
+  border-radius: 16px;
+  background: rgba(23, 33, 53, .88);
+  box-shadow: 0 10px 36px rgba(7, 13, 28, .55), 0 0 32px rgba(255, 207, 92, .2);
+  text-align: center;
+
+  strong {
+    color: #fff2bc;
+    font-size: clamp(18px, 3vw, 30px);
+    text-shadow: 0 0 14px rgba(255, 207, 92, .65);
+  }
+}
+
+.wrigglits-result-draw .wrigglits-victory-content {
+  box-shadow: 0 10px 36px rgba(7, 13, 28, .55);
+}
+
+@keyframes wrigglits-firework-burst {
+  0%, 100% { opacity: 0; transform: scale(.12) rotate(0deg); }
+  12% { opacity: 1; }
+  48% { opacity: .9; transform: scale(.8) rotate(18deg); }
+  76% { opacity: 0; transform: scale(1.15) rotate(32deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wrigglits-firework { opacity: .8; transform: scale(.7); animation: none; }
 }
 
 .wrigglits-help {
