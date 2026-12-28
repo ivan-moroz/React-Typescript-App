@@ -21,6 +21,39 @@ describe("Wrigglits Arena", () => {
     expect([game.active, game.positionSkips[1]]).toEqual([4, 2]);
   });
 
+  it("launches Armageddon on a grenade arc and splits its blast into five grenades", () => {
+    const game = createGame("local", 41);
+    game.terrain.fill(0);
+    const target = game.wrigglits[0];
+    target.x = 400; target.y = 300;
+    for (const wrigglit of game.wrigglits) if (wrigglit.id !== target.id) wrigglit.hp = 0;
+    expect(game.ammo[0][5]).toBe(1);
+
+    const shot = { ...makeShot(target, 5, 45, 1, 60), x: 400, y: 287 };
+    applyImpact(game, shot);
+
+    expect(target.hp).toBe(50);
+    expect(game.burst?.radius).toBe(75);
+    expect(game.subShots).toHaveLength(5);
+    expect(game.subShots.every(fragment => fragment.power === 0)).toBe(true);
+    expect(game.subShots.every(fragment => fragment.owner === target.id)).toBe(true);
+    expect(damageAt(target, 400, 287, game.subShots[0].power)).toBe(42);
+    expect(game.phase).toBe("flight");
+  });
+
+  it("uses the grenade fuse and bouncing behavior for Armageddon", () => {
+    const game = createGame("local", 41);
+    game.terrain.fill(0);
+    game.terrain.fill(1, (300 / CELL) * COLS);
+    const shot = { ...makeShot(game.wrigglits[0], 5, 0, 1, 60), x: 400, y: 299, vx: 20, vy: 120 };
+    expect(advanceShot(game, shot, STEP)).toBe("flying");
+    expect(shot.vy).toBeLessThan(0);
+    let result: ReturnType<typeof advanceShot> = "flying";
+    while (result === "flying") result = advanceShot(game, shot, STEP);
+    expect(result).toBe("impact");
+    expect(shot.age).toBeCloseTo(GRENADE_FUSE_TIME, 5);
+  });
+
   it("makes a resting character fall when the character beneath moves away", () => {
     const game = createGame("local", 41);
     game.terrain.fill(0);
@@ -224,7 +257,7 @@ describe("Wrigglits Arena", () => {
       const shot = { ...makeShot(game.wrigglits[0], power, 45, 1, 65),
         x: 400, y: 20, vx: 100, vy: 0 };
       advanceShot(game, shot, STEP);
-      if (power < 2) expect(shot.vy).toBeGreaterThan(0);
+      if (POWERS[power].trajectory === "arc") expect(shot.vy).toBeGreaterThan(0);
       else expect(shot.vy).toBe(0);
     }
   });
@@ -232,7 +265,7 @@ describe("Wrigglits Arena", () => {
   it("lets the computer choose only weapons with ammunition", () => {
     const game = createGame("computer", 41);
     finishTurn(game);
-    game.ammo[1] = [0, 0, null, 0, 0];
+    game.ammo[1] = [0, 0, null, 0, 0, 0];
     expect(chooseComputerAim(game).power).toBe(2);
   });
 

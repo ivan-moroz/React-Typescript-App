@@ -1,6 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
-import { advanceShot, createGame, makeShot, POWERS, STEP } from "../model/game";
-import { drawGame, drawProjectile } from "../model/render";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { advanceShot, createGame, HEIGHT, makeShot, POWERS, STEP, WIDTH } from "../model/game";
+import { drawGame, drawProjectile, makeTerrainImage } from "../model/render";
+
+afterEach(() => vi.restoreAllMocks());
 
 function createContext() {
   const gradient = Object.assign(Object.create(null), { addColorStop: vi.fn() }) as CanvasGradient;
@@ -49,6 +51,7 @@ describe("Wrigglits projectile rendering", () => {
       if (power === 2) expect(context.closePath).toHaveBeenCalled();
       if (power === 3) expect(context.arc).toHaveBeenCalledTimes(10);
       if (power === 4) expect(context.arc).toHaveBeenCalledTimes(5);
+      if (power === 5) expect(context.arc).toHaveBeenCalledTimes(7);
     }
   });
 
@@ -56,6 +59,22 @@ describe("Wrigglits projectile rendering", () => {
     const context = createContext();
     drawProjectile(context, { x: 12, y: 12, vx: 1, vy: 0, age: 0, power: 2, owner: 0 }, 0.7);
     expect(context.scale).toHaveBeenCalledWith(0.7, 0.7);
+  });
+
+  it("renders cluster fragments and their explosions during flight", () => {
+    const context = createContext();
+    const game = createGame("local", 41);
+    game.phase = "flight";
+    game.subShots = [{ x: 300, y: 200, vx: 60, vy: 20, age: 0, power: 0, owner: 0 }];
+    game.burst = { x: 250, y: 180, radius: 75, color: "#ff9b52", age: 0.2 };
+    game.subBursts = [{ x: 310, y: 210, radius: 45, color: "#ffe16b", age: 0.1 }];
+    for (const wrigglit of game.wrigglits) wrigglit.hp = 0;
+
+    drawGame(context, game, { power: 0, angle: 45, direction: 1, strength: 60 },
+      Object.create(null), Object.create(null));
+
+    expect(context.rotate).toHaveBeenCalledWith(Math.atan2(20, 60));
+    expect(context.arc.mock.calls.length).toBeGreaterThan(36);
   });
 
   it("draws only feet below a wrigglit body", () => {
@@ -87,5 +106,21 @@ describe("Wrigglits projectile rendering", () => {
     expect(context.scale).toHaveBeenCalledWith(0.7, 0.7);
     expect(context.arc.mock.calls.some(([x, y, radius]) =>
       x === firstDot.x && y === firstDot.y && radius === 2.4)).toBe(false);
+  });
+
+  it("renders terrain texture with two-pixel detail", () => {
+    const context = createContext();
+    const createImageData = vi.fn((width: number, height: number) => ({
+      data: new Uint8ClampedArray(width * height * 4),
+    }));
+    Object.assign(context, { createImageData, putImageData: vi.fn() });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(context);
+
+    makeTerrainImage(createGame("local", 41));
+
+    expect(createImageData).toHaveBeenCalledWith(WIDTH / 2, HEIGHT / 2);
+    expect(context.drawImage).toHaveBeenCalledWith(
+      expect.objectContaining({ width: WIDTH / 2, height: HEIGHT / 2 }), 0, 0, WIDTH, HEIGHT,
+    );
   });
 });

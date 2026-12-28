@@ -1,5 +1,5 @@
 import { advanceShot, CELL, COLS, HEIGHT, makeShot, POWERS, ROWS, STEP, WIDTH } from "./game";
-import type { Aim, Game, Wrigglit } from "./game";
+import type { Aim, Burst, Game, Wrigglit } from "./game";
 
 function hash(x: number, y: number) {
   const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
@@ -52,26 +52,33 @@ export function makeBackground() {
 }
 
 export function makeTerrainImage(game: Game) {
+  const textureScale = 2;
+  const textureCols = WIDTH / textureScale;
+  const textureRows = HEIGHT / textureScale;
   const texture = document.createElement("canvas");
-  texture.width = COLS;
-  texture.height = ROWS;
+  texture.width = textureCols;
+  texture.height = textureRows;
   const textureCtx = texture.getContext("2d")!;
-  const image = textureCtx.createImageData(COLS, ROWS);
+  const image = textureCtx.createImageData(textureCols, textureRows);
   const tops = new Int16Array(COLS).fill(-1);
-  for (let y = 0; y < ROWS; y++) {
-    for (let x = 0; x < COLS; x++) {
-      const i = y * COLS + x;
-      if (!game.terrain[i]) continue;
-      if (tops[x] < 0) tops[x] = y;
+  const cellPixels = CELL / textureScale;
+  for (let y = 0; y < textureRows; y++) {
+    const cellY = Math.floor(y / cellPixels);
+    for (let x = 0; x < textureCols; x++) {
+      const cellX = Math.floor(x / cellPixels);
+      const cell = cellY * COLS + cellX;
+      if (!game.terrain[cell]) continue;
+      if (tops[cellX] < 0) tops[cellX] = cellY;
       let depth = 0;
-      while (depth < 4 && y - depth > 0 && game.terrain[(y - depth - 1) * COLS + x]) depth++;
-      const side = x === 0 || x === COLS - 1 || !game.terrain[i - 1] || !game.terrain[i + 1];
+      while (depth < 4 && cellY - depth > 0 && game.terrain[(cellY - depth - 1) * COLS + cellX]) depth++;
+      const side = cellX === 0 || cellX === COLS - 1 || !game.terrain[cell - 1] || !game.terrain[cell + 1];
       const noise = (hash(x, y) - 0.5) * 17;
-      const vein = Math.sin(x * 0.21 + y * 0.62) * 10 + Math.cos(x * 0.09 - y * 0.32) * 8;
+      const vein = Math.sin(x * 0.105 + y * 0.31) * 10 + Math.cos(x * 0.045 - y * 0.16) * 8;
       const shade = side ? -12 : 0;
       const base = depth === 0 ? [128, 190, 73] : depth === 1 ? [83, 133, 48]
         : depth === 2 ? [105, 99, 43] : [127 + vein, 79 + vein * 0.7, 43 + vein * 0.4];
-      image.data.set([base[0] + noise + shade, base[1] + noise + shade, base[2] + noise + shade, 255], i * 4);
+      image.data.set([base[0] + noise + shade, base[1] + noise + shade, base[2] + noise + shade, 255],
+        (y * textureCols + x) * 4);
     }
   }
   textureCtx.putImageData(image, 0, 0);
@@ -96,13 +103,13 @@ export function makeTerrainImage(game: Game) {
       if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
     }
     ctx.strokeStyle = layer % 2 ? "rgba(63,38,26,.30)" : "rgba(204,139,77,.30)";
-    ctx.lineWidth = 2 + hash(layer, 31) * 3;
+    ctx.lineWidth = 1 + hash(layer, 31) * 1.5;
     ctx.stroke();
   }
-  for (let i = 0; i < 620; i++) {
+  for (let i = 0; i < 900; i++) {
     const x = hash(i, 42) * WIDTH;
     const y = 110 + hash(i, 43) * (HEIGHT - 110);
-    const w = 1.5 + hash(i, 44) * 5;
+    const w = 0.8 + hash(i, 44) * 2.4;
     const h = w * (0.35 + hash(i, 45) * 0.4);
     ctx.beginPath();
     ctx.moveTo(x - w, y);
@@ -117,7 +124,7 @@ export function makeTerrainImage(game: Game) {
     ctx.moveTo(x - w * 0.5, y - h * 0.55);
     ctx.lineTo(x + w * 0.5, y - h * 0.65);
     ctx.strokeStyle = "rgba(220,163,98,.32)";
-    ctx.lineWidth = 0.8;
+    ctx.lineWidth = 0.5;
     ctx.stroke();
   }
   ctx.globalCompositeOperation = "source-over";
@@ -136,7 +143,7 @@ export function makeTerrainImage(game: Game) {
         ctx.moveTo(x, y);
         ctx.quadraticCurveTo(x + blade * 2, y - height * 0.65, x + blade * 4 + 1, y - height);
         ctx.strokeStyle = blade === 0 ? "#a0cf58" : blade < 0 ? "#5b9b38" : "#78b543";
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 0.8;
         ctx.stroke();
       }
     }
@@ -386,6 +393,49 @@ export function drawProjectile(ctx: CanvasRenderingContext2D, shot: NonNullable<
       }
       break;
     }
+    case 5: {
+      drawShadedSphere(ctx, 0, 0, 8, ["#ffc17b", "#b95635", "#452830"]);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#ffcf70";
+      for (const [x, y] of [[-8, -5], [-9, 0], [-8, 5], [-3, -10], [-3, 10]] as const) {
+        ctx.beginPath();
+        ctx.arc(x, y, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.strokeStyle = "#682f2e";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-5, -5);
+      ctx.lineTo(-2, -2);
+      ctx.moveTo(-5, 5);
+      ctx.lineTo(-2, 2);
+      ctx.stroke();
+      break;
+    }
+  }
+  ctx.restore();
+}
+
+function drawBurst(ctx: CanvasRenderingContext2D, burst: Burst) {
+  const progress = Math.min(1, burst.age / 0.65);
+  const radius = burst.radius * Math.sin(progress * Math.PI / 2);
+  ctx.save();
+  ctx.globalAlpha = 1 - progress;
+  ctx.fillStyle = burst.color;
+  ctx.strokeStyle = burst.color;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(burst.x, burst.y, Math.max(1, radius), 0, Math.PI * 2);
+  ctx.globalAlpha *= 0.35;
+  ctx.fill();
+  ctx.globalAlpha = 1 - progress;
+  ctx.stroke();
+  for (let i = 0; i < 18; i++) {
+    const a = i * Math.PI * 2 / 18;
+    const r = radius * (0.7 + hash(i, 9) * 0.6);
+    ctx.beginPath();
+    ctx.arc(burst.x + Math.cos(a) * r, burst.y + Math.sin(a) * r, 2 + hash(i, 8) * 3, 0, Math.PI * 2);
+    ctx.fill();
   }
   ctx.restore();
 }
@@ -417,28 +467,7 @@ export function drawGame(ctx: CanvasRenderingContext2D, game: Game, aim: Aim,
   }
   if (aimedProjectile) drawProjectile(ctx, aimedProjectile, 0.7);
   if (game.shot) drawProjectile(ctx, game.shot);
-  if (game.burst) {
-    const b = game.burst;
-    const progress = Math.min(1, b.age / 0.65);
-    const radius = b.radius * Math.sin(progress * Math.PI / 2);
-    ctx.save();
-    ctx.globalAlpha = 1 - progress;
-    ctx.fillStyle = b.color;
-    ctx.strokeStyle = b.color;
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(b.x, b.y, Math.max(1, radius), 0, Math.PI * 2);
-    ctx.globalAlpha *= 0.35;
-    ctx.fill();
-    ctx.globalAlpha = 1 - progress;
-    ctx.stroke();
-    for (let i = 0; i < 18; i++) {
-      const a = i * Math.PI * 2 / 18;
-      const r = radius * (0.7 + hash(i, 9) * 0.6);
-      ctx.beginPath();
-      ctx.arc(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r, 2 + hash(i, 8) * 3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
+  for (const shot of game.subShots) drawProjectile(ctx, shot, 0.8);
+  if (game.burst) drawBurst(ctx, game.burst);
+  for (const burst of game.subBursts) drawBurst(ctx, burst);
 }

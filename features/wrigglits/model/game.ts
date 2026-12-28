@@ -8,13 +8,28 @@ export const STEP = 1 / 60;
 export const POST_SHOT_MOVE_TIME = 2;
 export const GRENADE_FUSE_TIME = 5;
 
-export const POWERS = [
-  { name: "Grenade", damage: 42, radius: 45, speed: 1.2, color: "#ffe16b", trajectory: "arc", ammo: 5 },
+type Power = {
+  readonly name: string;
+  readonly damage: number;
+  readonly radius: number;
+  readonly speed: number;
+  readonly color: string;
+  readonly trajectory: "arc" | "straight";
+  readonly ammo: number | null;
+  readonly grenade?: boolean;
+  readonly fragmentCount?: number;
+  readonly fragmentPower?: number;
+};
+
+export const POWERS: readonly Power[] = [
+  { name: "Grenade", damage: 42, radius: 45, speed: 1.2, color: "#ffe16b", trajectory: "arc", ammo: 5, grenade: true },
   { name: "Bomb", damage: 75, radius: 75, speed: 1, color: "#ff855e", trajectory: "arc", ammo: 2 },
   { name: "Pistol", damage: 18, radius: 15, speed: 1.4, color: "#61e5ff", trajectory: "straight", ammo: null },
   { name: "Shotgun", damage: 38, radius: 32, speed: 1.2, color: "#f88cdb", trajectory: "straight", ammo: 4 },
   { name: "Cannon", damage: 70, radius: 60, speed: 0.95, color: "#a894ff", trajectory: "straight", ammo: 2 },
-] as const;
+  { name: "Armageddon", damage: 50, radius: 75, speed: 1.2, color: "#ff9b52", trajectory: "arc", ammo: 1, grenade: true,
+    fragmentCount: 5, fragmentPower: 0 },
+];
 
 export type Mode = "computer" | "local";
 export const MAPS = [
@@ -39,7 +54,9 @@ export type Game = {
   positionSkips: [number, number];
   phase: "ready" | "flight" | "burst" | "settle" | "over";
   shot: Shot | null;
+  subShots: Shot[];
   burst: Burst | null;
+  subBursts: Burst[];
   winner: 0 | 1 | null;
   mode: Mode;
   moveTimeRemaining: number;
@@ -280,7 +297,7 @@ export function createGame(mode: Mode, seed = Date.now(), mapIndex = 0): Game {
   }));
   const ammo = () => POWERS.map(power => power.ammo);
   return { mapIndex: index, terrain, terrainVersion: 0, wrigglits, ammo: [ammo(), ammo()], team: 0, active: 0, last: [0, 2], positionSkips: [3, 3],
-    phase: "ready", shot: null, burst: null, winner: null, mode, moveTimeRemaining: 0 };
+    phase: "ready", shot: null, subShots: [], burst: null, subBursts: [], winner: null, mode, moveTimeRemaining: 0 };
 }
 
 export function makeShot(wrigglit: Wrigglit, power: number, angle: number, direction: number, strength: number): Shot {
@@ -293,12 +310,13 @@ export function makeShot(wrigglit: Wrigglit, power: number, angle: number, direc
 
 // Shared by live flight and the computer's trajectory preview.
 export function advanceShot(game: Game, shot: Shot, dt: number): "flying" | "impact" | "lost" {
-  const arc = POWERS[shot.power].trajectory === "arc";
+  const power = POWERS[shot.power];
+  const arc = power.trajectory === "arc";
   const steps = Math.max(1, Math.ceil((Math.hypot(shot.vx, shot.vy) + GRAVITY * dt) * dt / 3));
   const step = dt / steps;
   for (let i = 0; i < steps; i++) {
     shot.age += step;
-    if (shot.power === 0 && shot.age >= GRENADE_FUSE_TIME - 1e-9) return "impact";
+    if (power.grenade && shot.age >= GRENADE_FUSE_TIME - 1e-9) return "impact";
     const previousX = shot.x;
     const previousY = shot.y;
     if (arc) shot.vy += GRAVITY * step;
@@ -310,7 +328,7 @@ export function advanceShot(game: Game, shot: Shot, dt: number): "flying" | "imp
     const characterHit = game.wrigglits.find(w => w.hp > 0 && (w.id !== shot.owner || shot.age > 0.22)
       && Math.hypot(w.x - shot.x, w.y - 13 - shot.y) < 14);
     if (terrainHit || characterHit) {
-      if (shot.power !== 0) return "impact";
+      if (!power.grenade) return "impact";
       const nextX = shot.x;
       const nextY = shot.y;
       shot.x = previousX;
@@ -406,7 +424,7 @@ function advancePassiveGravity(game: Game, wrigglit: Wrigglit, dt: number) {
   return false;
 }
 
-export function applyImpact(game: Game, shot: Shot) {
+function applyExplosion(game: Game, shot: Shot) {
   const effect = POWERS[shot.power];
   const radius = effect.radius;
   for (let row = Math.max(0, Math.floor((shot.y - radius) / CELL)); row < Math.min(ROWS, Math.ceil((shot.y + radius) / CELL)); row++) {
@@ -433,8 +451,39 @@ export function applyImpact(game: Game, shot: Shot) {
       delete wrigglit.dropUntil;
     }
   }
-  game.burst = { x: shot.x, y: shot.y, radius, color: effect.color, age: 0 };
-  game.phase = "burst";
+  return { x: shot.x, y: shot.y, radius, color: effect.color, age: 0 };
+}
+
+function createFragments(shot: Shot, count: number, power: number) {
+  const direction = Math.atan2(shot.vy, shot.vx);
+  const speed = 210;
+  return Array.from({ length: count }, (_, index) => {
+    const angle = direction + (index - (count - 1) / 2) * 0.38;
+    return {
+      x: shot.x, y: shot.y, vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 75, age: 0, power, owner: shot.owner,
+    };
+  });
+}
+
+export function applyImpact(game: Game, shot: Shot) {
+  const effect = POWERS[shot.power];
+  game.burst = applyExplosion(game, shot);
+  if (effect.fragmentCount !== undefined && effect.fragmentPower !== undefined) {
+    game.subShots = createFragments(shot, effect.fragmentCount, effect.fragmentPower);
+    game.phase = "flight";
+  } else {
+    game.phase = "burst";
+  }
+}
+
+function advanceBursts(game: Game, dt: number) {
+  if (game.burst) {
+    game.burst.age += dt;
+    if (game.burst.age >= 0.65) game.burst = null;
+  }
+  for (const burst of game.subBursts) burst.age += dt;
+  game.subBursts = game.subBursts.filter(burst => burst.age < 0.65);
 }
 
 export function canSkipPosition(game: Game) {
@@ -487,18 +536,37 @@ export function updateGame(game: Game, dt: number): boolean {
   if (game.moveTimeRemaining > 0) game.moveTimeRemaining = Math.max(0, game.moveTimeRemaining - dt);
   if (game.moveTimeRemaining < 1e-9) game.moveTimeRemaining = 0;
   const movementEnded = couldMove && !canMoveActive(game);
-  if (game.phase === "flight" && game.shot) {
-    const result = advanceShot(game, game.shot, dt);
-    if (result !== "flying") {
-      if (result === "impact") applyImpact(game, game.shot);
-      else game.phase = "settle";
-      game.shot = null;
+  if (game.phase === "flight") {
+    if (game.shot) {
+      const result = advanceShot(game, game.shot, dt);
+      if (result !== "flying") {
+        if (result === "impact") applyImpact(game, game.shot);
+        else game.phase = "settle";
+        game.shot = null;
+        return true;
+      }
+    }
+    let fragmentChanged = false;
+    const flying: Shot[] = [];
+    for (const shot of game.subShots) {
+      const result = advanceShot(game, shot, dt);
+      if (result === "flying") {
+        flying.push(shot);
+      } else {
+        fragmentChanged = true;
+        if (result === "impact") game.subBursts.push(applyExplosion(game, shot));
+      }
+    }
+    game.subShots = flying;
+    advanceBursts(game, dt);
+    if (!game.shot && !game.subShots.length) {
+      game.phase = game.burst || game.subBursts.length ? "burst" : "settle";
       return true;
     }
-  } else if (game.phase === "burst" && game.burst) {
-    game.burst.age += dt;
-    if (game.burst.age >= 0.65) {
-      game.burst = null;
+    if (fragmentChanged) return true;
+  } else if (game.phase === "burst") {
+    advanceBursts(game, dt);
+    if (!game.burst && !game.subBursts.length) {
       game.phase = "settle";
       return true;
     }

@@ -70,6 +70,7 @@ export const ukrainian: Record<string, string> = {
   "Mountain ridge": "Гірський хребет",
   "Archipelago": "Архіпелаг",
   "Grenade": "Граната",
+  "Armageddon": "Армагедон",
   "Bomb": "Бомба",
   "Pistol": "Пістолет",
   "Shotgun": "Рушниця",
